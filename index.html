@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#2f5d1e">
+    <title>Perfect Mowing</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #1d3b13; overflow: hidden; touch-action: none; }
+      body { display: flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, sans-serif; }
+      /* Портрет 9:16: на компьютере — по высоте окна, на телефоне — весь экран. */
+      #frame { position: relative; height: 100vh; height: 100dvh; aspect-ratio: 9 / 16; max-width: 100vw; }
+      #unity-canvas { width: 100%; height: 100%; display: block; background: #3f7a2a; outline: none; }
+      #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                 gap: 18px; background: linear-gradient(#5fa23a, #2f5d1e); color: #fff8e6; }
+      #loading h1 { margin: 0; font-size: clamp(28px, 6vh, 52px); font-weight: 900; text-shadow: 0 3px 0 #1d3b13; letter-spacing: .5px; }
+      #bar { width: 60%; height: 14px; border-radius: 7px; background: rgba(0,0,0,.25); overflow: hidden; }
+      #fill { width: 0; height: 100%; background: #ffd23f; border-radius: 7px; transition: width .2s; }
+      #hint { font-size: 14px; opacity: .85; max-width: 80%; text-align: center; }
+      @media (max-aspect-ratio: 9/16) { #frame { width: 100vw; height: auto; aspect-ratio: auto; height: 100dvh; } }
+    </style>
+  </head>
+  <body>
+    <div id="frame">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loading">
+        <h1>Perfect Mowing</h1>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="hint"></div>
+      </div>
+    </div>
+    <script src="Build/Web.loader.js"></script>
+    <script>
+      var ru = (navigator.language || "").toLowerCase().indexOf("ru") === 0;
+      var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      document.getElementById("hint").textContent = ru
+        ? (mobile ? "Веди пальцем по экрану — косилка едет за ним" : "Зажми кнопку мыши и веди — косилка едет за курсором")
+        : (mobile ? "Drag your finger to drive the mower" : "Hold the mouse button and drag to drive the mower");
+      createUnityInstance(document.querySelector("#unity-canvas"), {
+        dataUrl: "Build/Web.data.unityweb",
+        frameworkUrl: "Build/Web.framework.js.unityweb",
+        codeUrl: "Build/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Corn4Bit",
+        productName: "Perfect Mowing",
+        productVersion: "0.1.0",
+        // Телефоны с плотным экраном: не выше 2× — иначе трава тормозит.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      }, function (progress) {
+        document.getElementById("fill").style.width = (100 * progress) + "%";
+      }).then(function () {
+        document.getElementById("loading").remove();
+      }).catch(function (message) {
+        document.getElementById("hint").textContent = message;
+      });
+    </script>
+  </body>
+</html>
